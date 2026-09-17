@@ -57,7 +57,25 @@
     "message": "Difference Highlight"
   },
   "highlight_sub": {
-    "message": "Highlight rows with differences in yellow"
+    "message": "Color rows with differences (two colors when comparing 3 models)"
+  },
+  "legend_all": {
+    "message": "All models differ: $COUNT",
+    "placeholders": {
+      "count": { "content": "$1", "example": "5" }
+    }
+  },
+  "legend_partial_one": {
+    "message": "Only one model differs: $COUNT (darker cell = the odd one)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "5" }
+    }
+  },
+  "legend_partial": {
+    "message": "Some models differ: $COUNT (darker cells = the odd ones)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "5" }
+    }
   },
   "diff_only_label": {
     "message": "Diff Only Mode"

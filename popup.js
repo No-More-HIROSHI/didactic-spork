@@ -1,6 +1,6 @@
 // 共有定数 (APPLE_DIFF) は constants.js で定義され、popup.html で
 // constants.js → popup.js の順に読み込まれる。
-const { ACTIONS } = APPLE_DIFF;
+const { ACTIONS, COLORS } = APPLE_DIFF;
 
 // manifest の content_scripts マッチパターン (…/jp/*/compare/*) と整合させる。
 // `*` は `/` を含む任意文字にマッチするため、ここでも `.+` で複数セグメントを許容する。
@@ -45,15 +45,47 @@ const sendToContent = (tabId, message) =>
         });
     });
 
-const applyState = ({ diffCount, isHighlightEnabled, isDiffOnlyMode }) => {
+const applyState = ({
+    diffCount,
+    diffAllCount = 0,
+    diffPartialCount = 0,
+    columnCount = 0,
+    isHighlightEnabled,
+    isDiffOnlyMode,
+}) => {
     const diffCountText   = document.getElementById('diffCountText');
     const highlightToggle = document.getElementById('highlightToggle');
     const diffOnlyToggle  = document.getElementById('diffOnlyToggle');
+    const legend          = document.getElementById('legend');
 
     diffCountText.textContent = chrome.i18n.getMessage('diff_count_label', [String(diffCount)]);
     highlightToggle.checked   = isHighlightEnabled;
     diffOnlyToggle.checked    = isDiffOnlyMode;
     diffOnlyToggle.disabled   = !isHighlightEnabled;
+
+    // 色分け（橙: 全機種で異なる / 黄 + 濃い黄セル: 一部の機種だけ異なる）は
+    // 3 機種以上の比較でのみ意味を持つので、その時だけ凡例と内訳を出す。
+    const showLegend = columnCount >= 3;
+    legend.style.display = showLegend ? '' : 'none';
+
+    if (showLegend) {
+        const partialKey = columnCount === 3 ? 'legend_partial_one' : 'legend_partial';
+        document.getElementById('legendAllText').textContent =
+            chrome.i18n.getMessage('legend_all', [String(diffAllCount)]);
+        document.getElementById('legendPartialText').textContent =
+            chrome.i18n.getMessage(partialKey, [String(diffPartialCount)]);
+    }
+};
+
+// 凡例の色見本を content script と同じ定数から作る（色を変えるときは constants.js だけ直せばよい）
+const setupLegendSwatches = () => {
+    const allSwatch     = document.getElementById('legendAllSwatch');
+    const partialSwatch = document.getElementById('legendPartialSwatch');
+
+    allSwatch.style.setProperty('--swatch-row', COLORS.DIFF_ALL);
+    partialSwatch.style.setProperty('--swatch-row', COLORS.DIFF);
+    partialSwatch.style.setProperty('--swatch-cell', COLORS.ODD_CELL);
+    partialSwatch.style.setProperty('--swatch-cell-border', COLORS.ODD_CELL_BORDER);
 };
 
 const showNotTarget = () => {
@@ -98,6 +130,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.documentElement.lang = navigator.language.startsWith('ja') ? 'ja' : 'en';
 
     applyLocalizedText();
+    setupLegendSwatches();
     setupDonationLink();
 
     document.getElementById('fortuneButton').addEventListener('click', () => {

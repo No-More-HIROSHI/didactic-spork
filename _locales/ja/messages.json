@@ -57,7 +57,25 @@
       "message": "差分ハイライト"
     },
     "highlight_sub": {
-      "message": "差分がある行を黄色でハイライト表示"
+      "message": "差分がある行に色をつける（3機種比較は2色で区別）"
+    },
+    "legend_all": {
+      "message": "全機種で異なる: $COUNT 件",
+      "placeholders": {
+        "count": { "content": "$1", "example": "5" }
+      }
+    },
+    "legend_partial_one": {
+      "message": "1機種だけ異なる: $COUNT 件（濃い色のセルが異なる側）",
+      "placeholders": {
+        "count": { "content": "$1", "example": "5" }
+      }
+    },
+    "legend_partial": {
+      "message": "一部の機種だけ異なる: $COUNT 件（濃い色のセルが異なる側）",
+      "placeholders": {
+        "count": { "content": "$1", "example": "5" }
+      }
     },
     "diff_only_label": {
       "message": "差分のみ表示"
